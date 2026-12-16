@@ -1,12 +1,6 @@
-
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 
 import Link from "next/link";
@@ -20,93 +14,117 @@ const NAVIGATION = [
   { name: "Projects", id: "projects" },
 ] as const;
 
-const SECTION_IDS: string[] = [
-  ...NAVIGATION.map((item) => item.id),
-  "contact",
-];
+const CONTACT_ID = "contact";
+
+const SECTION_IDS: string[] = [...NAVIGATION.map((item) => item.id), CONTACT_ID];
+
+// Space kept above a section so the floating bar never covers its heading.
+const SCROLL_OFFSET = 96;
+
+type Indicator = { left: number; width: number };
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("home");
-  const [progress, setProgress] = useState(0);
+  const [indicator, setIndicator] = useState<Indicator | null>(null);
 
+  const navRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const linkRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Scroll state and reading progress
+  // One scroll listener drives everything: bar size, progress line and active link.
   useEffect(() => {
-    let ticking = false;
-    let animationFrameId = 0;
+    let frame = 0;
 
     const update = () => {
-      const y = window.scrollY;
+      frame = 0;
 
-      const max =
-        document.documentElement.scrollHeight -
-        window.innerHeight;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
 
       setScrolled(y > 50);
-      setProgress(max > 0 ? Math.min(y / max, 1) : 0);
 
-      ticking = false;
+      // The progress line is written straight to the DOM, so scrolling
+      // does not re-render the whole navbar on every frame.
+      if (progressRef.current) {
+        const progress = max > 0 ? Math.min(y / max, 1) : 0;
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      // Active section = the last one whose top has passed 40% of the viewport.
+      const line = window.innerHeight * 0.4;
+      let current = SECTION_IDS[0] ?? "home";
+
+      for (const id of SECTION_IDS) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= line) {
+          current = id;
+        }
+      }
+
+      // A short last section can never reach that line, so the page bottom counts as it.
+      const last = SECTION_IDS[SECTION_IDS.length - 1];
+      if (last && max > 0 && max - y < 2 && document.getElementById(last)) {
+        current = last;
+      }
+
+      setActiveId(current);
     };
 
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        animationFrameId = window.requestAnimationFrame(update);
+    const schedule = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
       }
     };
 
     update();
 
-    window.addEventListener("scroll", onScroll, {
-      passive: true,
-    });
-
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
 
-      if (animationFrameId) {
-        window.cancelAnimationFrame(animationFrameId);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
       }
     };
   }, []);
 
-  // Active section highlighting
+  // Sliding underline: measure the active desktop link and move one bar to it.
   useEffect(() => {
-    const sections = SECTION_IDS
-      .map((id) => document.getElementById(id))
-      .filter(
-        (section): section is HTMLElement =>
-          section !== null
-      );
+    const list = listRef.current;
+    if (!list) return;
 
-    if (sections.length === 0) return;
+    const measure = () => {
+      const link = linkRefs.current[activeId];
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "-40% 0px -55% 0px",
-        threshold: 0,
+      // No link for this section (Contact) or the desktop list is hidden.
+      if (!link || link.offsetWidth === 0) {
+        setIndicator(null);
+        return;
       }
-    );
 
-    sections.forEach((section) => observer.observe(section));
+      setIndicator({
+        left: link.offsetLeft + 12,
+        width: link.offsetWidth - 24,
+      });
+    };
+
+    measure();
+
+    // Re-measure when fonts load or the layout changes.
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
 
     return () => observer.disconnect();
-  }, []);
+  }, [activeId]);
 
-  // Mobile menu keyboard handling and scroll locking
+  // Mobile menu: Escape, outside tap, resize to desktop, and scroll locking.
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -114,6 +132,15 @@ export default function Navbar() {
       if (event.key === "Escape") {
         setMenuOpen(false);
         menuButtonRef.current?.focus();
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !navRef.current?.contains(event.target)
+      ) {
+        setMenuOpen(false);
       }
     };
 
@@ -129,23 +156,46 @@ export default function Navbar() {
 
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
+    document.addEventListener("pointerdown", onPointerDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
 
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [menuOpen]);
 
-  // Scroll to selected section
+  // Scroll to a section, leaving room for the bar and keeping the URL shareable.
   const scrollToSection = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
+    const section = document.getElementById(id);
+
+    // Release the scroll lock first, or the page cannot move while the menu closes.
+    document.body.style.overflow = "";
+    setMenuOpen(false);
+
+    if (!section) return;
+
+    const top =
+      id === "home"
+        ? 0
+        : section.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    window.scrollTo({
+      top: Math.max(top, 0),
+      behavior: reduceMotion ? "auto" : "smooth",
     });
 
-    setMenuOpen(false);
+    window.history.replaceState(
+      null,
+      "",
+      id === "home" ? window.location.pathname : `#${id}`
+    );
   }, []);
 
   // Handle logo click
@@ -159,12 +209,15 @@ export default function Navbar() {
     [scrollToSection]
   );
 
+  const contactActive = activeId === CONTACT_ID;
+
   const linkBase =
     "group relative rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-5 sm:px-4">
       <nav
+        ref={navRef}
         aria-label="Primary"
         className={`relative w-full overflow-hidden rounded-3xl border border-border/70 bg-background/80 backdrop-blur-xl transition-[max-width,padding,background-color,box-shadow] duration-500 ease-out motion-reduce:transition-none ${
           scrolled || menuOpen
@@ -173,7 +226,6 @@ export default function Navbar() {
         }`}
       >
         <div className="flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
-
           {/* Logo */}
           <Link
             href="/"
@@ -190,9 +242,7 @@ export default function Navbar() {
 
             <span
               className={`font-bold tracking-tight text-foreground transition-all duration-500 motion-reduce:transition-none ${
-                scrolled
-                  ? "text-xl sm:text-2xl"
-                  : "text-2xl sm:text-3xl"
+                scrolled ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"
               }`}
             >
               Sangam
@@ -200,38 +250,55 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop navigation */}
-          <ul className="hidden items-center gap-2 md:flex lg:gap-4">
+          <ul
+            ref={listRef}
+            className="relative hidden items-center gap-2 md:flex lg:gap-4"
+          >
             {NAVIGATION.map((item) => {
               const isActive = activeId === item.id;
 
               return (
                 <li key={item.id}>
                   <button
+                    ref={(node) => {
+                      linkRefs.current[item.id] = node;
+                    }}
                     type="button"
                     onClick={() => scrollToSection(item.id)}
-                    aria-current={
-                      isActive ? "location" : undefined
-                    }
+                    aria-current={isActive ? "location" : undefined}
                     className={`${linkBase} px-3 py-2 text-base lg:text-lg ${
-                      isActive
-                        ? "font-semibold text-foreground"
-                        : ""
+                      isActive ? "font-semibold text-foreground" : ""
                     }`}
                   >
                     {item.name}
 
+                    {/* Hover hint on links that are not the current one */}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-transform duration-300 motion-reduce:transition-none ${
-                        isActive
-                          ? "scale-x-100"
-                          : "scale-x-0 group-hover:scale-x-100"
+                      className={`absolute inset-x-3 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-foreground/25 transition-transform duration-300 motion-reduce:transition-none ${
+                        isActive ? "" : "group-hover:scale-x-100"
                       }`}
                     />
                   </button>
                 </li>
               );
             })}
+
+            {/* One underline that slides between links */}
+            <li
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-[transform,width,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                indicator ? "opacity-100" : "opacity-0"
+              }`}
+              style={
+                indicator
+                  ? {
+                      width: indicator.width,
+                      transform: `translateX(${indicator.left}px)`,
+                    }
+                  : undefined
+              }
+            />
           </ul>
 
           {/* Desktop actions */}
@@ -240,11 +307,14 @@ export default function Navbar() {
 
             <button
               type="button"
-              onClick={() => scrollToSection("contact")}
-              className={`rounded-2xl bg-slate-900 font-semibold text-white shadow-lg shadow-slate-900/20 transition-all duration-300 hover:bg-violet-600 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
-                scrolled
-                  ? "px-4 py-2 text-sm"
-                  : "px-6 py-2.5 text-sm lg:text-base"
+              onClick={() => scrollToSection(CONTACT_ID)}
+              aria-current={contactActive ? "location" : undefined}
+              className={`rounded-2xl font-semibold shadow-lg transition-all duration-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none ${
+                contactActive
+                  ? "bg-violet-600 text-white shadow-violet-600/30"
+                  : "bg-foreground text-background shadow-black/10 hover:bg-violet-600 hover:text-white"
+              } ${
+                scrolled ? "px-4 py-2 text-sm" : "px-6 py-2.5 text-sm lg:text-base"
               }`}
             >
               Contact me
@@ -261,11 +331,7 @@ export default function Navbar() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             className="grid h-11 w-11 place-items-center rounded-xl text-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 md:hidden"
           >
-            {menuOpen ? (
-              <X size={26} />
-            ) : (
-              <Menu size={26} />
-            )}
+            {menuOpen ? <X size={26} /> : <Menu size={26} />}
           </button>
         </div>
 
@@ -275,9 +341,7 @@ export default function Navbar() {
           aria-hidden={!menuOpen}
           inert={!menuOpen}
           className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none md:hidden ${
-            menuOpen
-              ? "grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
+            menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           }`}
         >
           <div className="overflow-hidden">
@@ -290,9 +354,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => scrollToSection(item.id)}
-                      aria-current={
-                        isActive ? "location" : undefined
-                      }
+                      aria-current={isActive ? "location" : undefined}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                         isActive
                           ? "bg-violet-500/10 font-semibold text-violet-600 dark:text-violet-400"
@@ -325,8 +387,13 @@ export default function Navbar() {
             {/* Mobile contact button */}
             <button
               type="button"
-              onClick={() => scrollToSection("contact")}
-              className="mb-1 mt-3 w-full rounded-2xl bg-slate-900 px-6 py-3 font-semibold text-white transition hover:bg-violet-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              onClick={() => scrollToSection(CONTACT_ID)}
+              aria-current={contactActive ? "location" : undefined}
+              className={`mb-1 mt-3 w-full rounded-2xl px-6 py-3 font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                contactActive
+                  ? "bg-violet-600 text-white"
+                  : "bg-foreground text-background hover:bg-violet-600 hover:text-white"
+              }`}
             >
               Contact me
             </button>
@@ -335,11 +402,10 @@ export default function Navbar() {
 
         {/* Scroll progress indicator */}
         <span
+          ref={progressRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-violet-500 to-cyan-400"
-          style={{
-            transform: `scaleX(${progress})`,
-          }}
+          style={{ transform: "scaleX(0)" }}
         />
       </nav>
     </header>

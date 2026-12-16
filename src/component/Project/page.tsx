@@ -1,13 +1,24 @@
-
 "use client";
 
+import { useMemo } from "react";
+
 import Image from "next/image";
-import { motion, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { BsGithub } from "react-icons/bs";
 import { BorderBeam } from "@/components/ui/border-beam";
 
-const projects = [
+type Project = {
+  id: number;
+  title: string;
+  description: string;
+  image: string;
+  tech: string[];
+  github: string;
+  live: string;
+};
+
+const projects: Project[] = [
   {
     id: 1,
     title: "Login Website",
@@ -49,44 +60,48 @@ const colors = [
   "from-fuchsia-600 to-violet-500",
 ];
 
-const beamColors = [
-  "via-cyan-400",
-  "via-purple-500",
-  "via-emerald-400",
-];
+const beamColors = ["via-cyan-400", "via-purple-500", "via-emerald-400"];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.15,
+function buildVariants(reduce: boolean): { container: Variants; card: Variants } {
+  return {
+    container: {
+      hidden: {},
+      visible: {
+        transition: {
+          staggerChildren: reduce ? 0 : 0.15,
+        },
+      },
     },
-  },
-};
+    card: {
+      hidden: {
+        opacity: 0,
+        y: reduce ? 0 : 40,
+      },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+          duration: reduce ? 0 : 0.6,
+          ease: [0.22, 1, 0.36, 1],
+        },
+      },
+    },
+  };
+}
 
-const cardVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 40,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-    },
-  },
-};
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 
 const ProjectPage = () => {
-  const liveHandle = (url: string) => {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
+  const reduce = useReducedMotion() ?? false;
+
+  const { container, card } = useMemo(() => buildVariants(reduce), [reduce]);
 
   return (
     <section
       id="projects"
-      className="relative w-full overflow-x-hidden bg-background px-4 py-16 text-foreground transition-colors duration-300 sm:px-6 sm:py-20 md:py-24"
+      aria-labelledby="projects-heading"
+      className="relative w-full scroll-mt-24 overflow-hidden bg-background px-4 py-16 text-foreground transition-colors duration-300 sm:px-6 sm:py-20 md:py-24"
     >
       {/* Background Glow */}
       <div
@@ -97,19 +112,22 @@ const ProjectPage = () => {
       <div className="relative mx-auto max-w-7xl">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: reduce ? 0 : 25 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: reduce ? 0 : 0.6 }}
           className="mb-10 text-center sm:mb-14 md:mb-16 md:text-left"
         >
           <p className="mb-3 text-xs font-semibold tracking-[0.25em] text-cyan-600 dark:text-cyan-400 sm:mb-4 sm:text-sm">
             MY WORK
           </p>
 
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          <h2
+            id="projects-heading"
+            className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"
+          >
             Featured Projects
-          </h1>
+          </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-base md:mx-0 md:text-lg">
             A collection of projects where I experiment, build, and turn ideas
@@ -119,21 +137,28 @@ const ProjectPage = () => {
 
         {/* Projects Grid */}
         <motion.div
-          variants={containerVariants}
+          variants={container}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.1 }}
           className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3"
         >
           {projects.map((project, index) => {
             const color = colors[index % colors.length];
+            const beam = beamColors[index % beamColors.length];
 
             return (
               <motion.article
                 key={project.id}
-                variants={cardVariants}
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.3 }}
+                variants={card}
+                whileHover={
+                  reduce
+                    ? undefined
+                    : {
+                        y: -8,
+                        transition: { type: "spring", stiffness: 260, damping: 22 },
+                      }
+                }
                 className="group relative w-full"
               >
                 {/* Card Glow */}
@@ -144,32 +169,39 @@ const ProjectPage = () => {
 
                 {/* Project Card */}
                 <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-3 text-card-foreground shadow-2xl transition-colors duration-300 sm:p-4">
-                  {/* Project Image */}
-                  <div className="relative h-48 overflow-hidden rounded-2xl sm:h-56">
+                  {/* Project Image: also opens the live demo */}
+                  <a
+                    href={project.live}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="relative block h-48 overflow-hidden rounded-2xl sm:h-56"
+                  >
                     <Image
                       src={project.image}
-                      alt={project.title}
+                      alt=""
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-110"
+                      className="object-cover transition-transform duration-700 ease-out motion-reduce:transition-none md:group-hover:scale-110"
                     />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-70 transition-opacity duration-500 md:group-hover:opacity-30" />
 
                     {/* Project Number */}
-                    <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-medium text-white sm:left-4 sm:top-4">
-                      0{project.id}
+                    <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm sm:left-4 sm:top-4">
+                      {String(project.id).padStart(2, "0")}
                     </div>
-                  </div>
+                  </a>
 
                   {/* Content */}
                   <div className="flex flex-1 flex-col p-3 sm:p-4">
                     {/* Project Title */}
-                    <h2
+                    <h3
                       className={`text-xl font-bold text-foreground transition-all duration-300 sm:text-2xl md:group-hover:bg-gradient-to-r ${color} md:group-hover:bg-clip-text md:group-hover:text-transparent`}
                     >
                       {project.title}
-                    </h2>
+                    </h3>
 
                     {/* Description */}
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
@@ -177,56 +209,62 @@ const ProjectPage = () => {
                     </p>
 
                     {/* Tech Stack */}
-                    <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+                    <ul
+                      aria-label={`Technologies used in ${project.title}`}
+                      className="mt-5 flex flex-wrap gap-2 sm:mt-6"
+                    >
                       {project.tech.map((tech) => (
-                        <span
+                        <li
                           key={tech}
                           className="rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 text-[11px] font-medium text-foreground transition-colors duration-300 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs md:hover:border-cyan-500/40 md:hover:bg-accent"
                         >
                           {tech}
-                        </span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
 
-                    {/* Buttons */}
+                    {/* Links: real anchors, so they can be opened in a new tab, copied and crawled */}
                     <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-7 sm:gap-3">
-                      {/* GitHub Button */}
-                      <button
-                        type="button"
-                        onClick={() => liveHandle(project.github)}
-                        aria-label={`View ${project.title} source code on GitHub`}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs font-medium text-foreground transition-all duration-300 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:hover:border-cyan-500/40 md:hover:bg-accent"
+                      {/* GitHub */}
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${project.title} source code on GitHub (opens in a new tab)`}
+                        className={`flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-xs font-medium text-foreground transition-all duration-300 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:hover:border-cyan-500/40 md:hover:bg-accent ${focusRing}`}
                       >
-                        <BsGithub className="h-4 w-4" />
+                        <BsGithub className="h-4 w-4" aria-hidden="true" />
                         GitHub
-                      </button>
+                      </a>
 
-                      {/* Live Demo Button */}
-                      <button
-                        type="button"
-                        onClick={() => liveHandle(project.live)}
-                        aria-label={`View live demo of ${project.title}`}
-                        className={`flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r ${color} px-3 py-2.5 text-xs font-semibold text-white shadow-lg transition-all duration-300 active:scale-95 sm:px-4 sm:py-3 sm:text-sm md:hover:scale-[1.03] md:hover:shadow-xl`}
+                      {/* Live Demo */}
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View live demo of ${project.title} (opens in a new tab)`}
+                        className={`flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r ${color} px-3 py-2.5 text-xs font-semibold text-white shadow-lg transition-all duration-300 active:scale-95 motion-reduce:transition-none sm:px-4 sm:py-3 sm:text-sm md:hover:scale-[1.03] md:hover:shadow-xl ${focusRing}`}
                       >
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                         Live Demo
-                      </button>
+                      </a>
                     </div>
 
                     {/* Bottom Gradient Line */}
                     <div
-                      className={`mt-5 h-[2px] w-full rounded-full bg-gradient-to-r ${color} transition-all duration-700 ease-out sm:mt-6 md:w-0 md:group-hover:w-full`}
+                      aria-hidden="true"
+                      className={`mt-5 h-[2px] w-full rounded-full bg-gradient-to-r ${color} transition-all duration-700 ease-out motion-reduce:transition-none sm:mt-6 md:w-0 md:group-hover:w-full`}
                     />
                   </div>
 
-                  {/* Animated Border Beam */}
-                  <BorderBeam
-                    duration={10}
-                    size={250}
-                    className={`from-transparent ${
-                      beamColors[index % beamColors.length]
-                    } to-transparent`}
-                  />
+                  {/* Animated Border Beam: hidden for visitors who prefer reduced motion */}
+                  <div aria-hidden="true" className="motion-reduce:hidden">
+                    <BorderBeam
+                      duration={10}
+                      size={250}
+                      className={`from-transparent ${beam} to-transparent`}
+                    />
+                  </div>
                 </div>
               </motion.article>
             );

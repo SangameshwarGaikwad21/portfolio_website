@@ -1,5 +1,6 @@
-
 "use client";
+
+import { useMemo } from "react";
 
 import Image from "next/image";
 import {
@@ -37,39 +38,46 @@ const HIGHLIGHTS = [
   },
 ];
 
+// Built once per motion preference instead of on every render.
+function buildVariants(reduce: boolean): { container: Variants; item: Variants } {
+  return {
+    // Parent animation controls the child animation sequence.
+    container: {
+      hidden: {},
+      show: {
+        transition: {
+          staggerChildren: reduce ? 0 : 0.12,
+        },
+      },
+    },
+    // Animation applied to each child component.
+    item: {
+      hidden: {
+        opacity: 0,
+        y: reduce ? 0 : 28,
+      },
+      show: {
+        opacity: 1,
+        y: 0,
+        transition: {
+          duration: reduce ? 0 : 0.6,
+          ease: [0.22, 1, 0.36, 1],
+        },
+      },
+    },
+  };
+}
+
 export default function AboutSection() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() ?? false;
 
-  // Parent animation controls the child animation sequence.
-  const container: Variants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: reduce ? 0 : 0.12,
-      },
-    },
-  };
-
-  // Animation applied to each child component.
-  const item: Variants = {
-    hidden: {
-      opacity: 0,
-      y: reduce ? 0 : 28,
-    },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reduce ? 0 : 0.6,
-        ease: "easeOut",
-      },
-    },
-  };
+  const { container, item } = useMemo(() => buildVariants(reduce), [reduce]);
 
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-background px-6 py-24 text-foreground transition-colors duration-300 sm:py-32"
+      aria-labelledby="about-heading"
+      className="relative scroll-mt-24 overflow-hidden bg-background px-6 py-24 text-foreground transition-colors duration-300 sm:py-32"
     >
       {/* Background glows */}
       <div
@@ -94,7 +102,10 @@ export default function AboutSection() {
           variants={item}
           className="mb-16 text-center sm:mb-20"
         >
-          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
+          <h2
+            id="about-heading"
+            className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl"
+          >
             About{" "}
             <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
               me
@@ -114,49 +125,54 @@ export default function AboutSection() {
             className="flex justify-center lg:justify-start"
           >
             <motion.div
-              whileHover={reduce ? undefined : { y: -8 }}
-              transition={{
-                type: "spring",
-                stiffness: 200,
-                damping: 20,
-              }}
+              whileHover={
+                reduce
+                  ? undefined
+                  : {
+                      y: -8,
+                      transition: { type: "spring", stiffness: 200, damping: 20 },
+                    }
+              }
               className="group relative w-full max-w-md"
             >
               <div
                 aria-hidden="true"
-                className="absolute -inset-6 rounded-[2rem] bg-gradient-to-r from-cyan-500/30 via-blue-500/20 to-purple-500/30 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
+                className="absolute -inset-6 rounded-[2rem] bg-gradient-to-r from-cyan-500/30 via-blue-500/20 to-purple-500/30 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100 motion-reduce:transition-none"
               />
 
               <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card p-3 shadow-2xl backdrop-blur-xl transition-colors duration-300">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
                   <Image
                     src="/image.jpg"
-                    alt="Portrait of Sangameshwar Gaikwad"
+                    alt="Portrait of Sangameshwar Balaji Gaikwad"
                     fill
                     sizes="(min-width: 1024px) 28rem, 90vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"
+                  />
                 </div>
 
-                {!reduce && (
-                  <>
-                    <BorderBeam
-                      duration={8}
-                      size={300}
-                      className="from-transparent via-cyan-400 to-transparent"
-                    />
+                {/* Hidden with CSS for reduced motion. A JS check here can differ
+                    between server and browser and cause a hydration mismatch. */}
+                <div aria-hidden="true" className="motion-reduce:hidden">
+                  <BorderBeam
+                    duration={8}
+                    size={300}
+                    className="from-transparent via-cyan-400 to-transparent"
+                  />
 
-                    <BorderBeam
-                      duration={8}
-                      delay={4}
-                      size={300}
-                      borderWidth={2}
-                      className="from-transparent via-purple-500 to-transparent"
-                    />
-                  </>
-                )}
+                  <BorderBeam
+                    duration={8}
+                    delay={4}
+                    size={300}
+                    borderWidth={2}
+                    className="from-transparent via-purple-500 to-transparent"
+                  />
+                </div>
               </div>
 
               {/* Floating badge */}
@@ -238,16 +254,16 @@ export default function AboutSection() {
                     key={title}
                     variants={item}
                     whileHover={
-                      reduce ? undefined : { y: -5 }
+                      reduce
+                        ? undefined
+                        : {
+                            y: -5,
+                            transition: { type: "spring", stiffness: 250, damping: 20 },
+                          }
                     }
-                    transition={{
-                      type: "spring",
-                      stiffness: 250,
-                      damping: 20,
-                    }}
                     className="group rounded-2xl border border-border bg-card/50 p-4 transition-colors duration-300 hover:border-cyan-500/40 hover:bg-accent"
                   >
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 text-cyan-600 transition-transform duration-300 group-hover:scale-110 dark:text-cyan-400">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 text-cyan-600 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none dark:text-cyan-400">
                       <Icon
                         className="h-5 w-5"
                         aria-hidden="true"
@@ -275,26 +291,31 @@ export default function AboutSection() {
         </div>
 
         {/* Footer strip */}
-        <motion.div
+        <motion.ul
           variants={item}
           className="mt-20 flex flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground sm:mt-24 sm:flex-row sm:gap-8"
         >
-          <span className="flex items-center gap-2">
+          <li className="flex items-center gap-2">
             <GraduationCap
               className="h-5 w-5 text-cyan-600 dark:text-cyan-400"
               aria-hidden="true"
             />
             Computer Science Engineering student
-          </span>
+          </li>
 
-          <span className="flex items-center gap-2">
+          <li
+            aria-hidden="true"
+            className="hidden h-1 w-1 rounded-full bg-border sm:block"
+          />
+
+          <li className="flex items-center gap-2">
             <MapPin
               className="h-5 w-5 text-cyan-600 dark:text-cyan-400"
               aria-hidden="true"
             />
             Pune, India
-          </span>
-        </motion.div>
+          </li>
+        </motion.ul>
       </motion.div>
     </section>
   );
