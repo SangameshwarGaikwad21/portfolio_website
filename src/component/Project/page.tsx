@@ -49,6 +49,24 @@ const projects: Project[] = [
     github: "https://github.com/SangameshwarGaikwad21/E-commerce",
     live: "https://shop-nexus-eight.vercel.app/",
   },
+  {
+  id: 4,
+  title: "Habit Tracker",
+  description:
+    "A full-stack habit tracking application to build consistent daily habits, manage tasks and routines, track progress, and take on personal challenges.",
+  image: "/habit.png",
+  tech: [
+    "Next.js",
+    "TypeScript",
+    "MongoDB",
+    "Mongoose",
+    "NextAuth.js",
+    "Tailwind CSS",
+    "Framer Motion"
+  ],
+  github: "https://github.com/SangameshwarGaikwad21/Habit_tracker",
+  live: "https://habit-tracker-alpha-amber.vercel.app/",
+},
 ];
 
 const colors = [
