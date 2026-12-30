@@ -28,7 +28,7 @@ const monoFont = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sangameshwar Gaikwad | Full Stack Developer",
+  title: "Sangameshwar Gaikwad",
   description:
     "Full Stack Developer building modern and scalable web applications using React, Next.js, TypeScript and Node.js.",
 };
