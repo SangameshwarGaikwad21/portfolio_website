@@ -8,6 +8,7 @@ import {
   MapPin,
   Send,
   MessageCircle,
+  ExternalLink,
 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa";
@@ -88,65 +89,71 @@ export default function ContactPage() {
   }
 
   const inputClassName =
-    "w-full rounded-xl border border-border bg-background px-4 py-3.5 text-foreground outline-none transition placeholder:text-muted-foreground focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10";
+    "w-full rounded-xl border border-orange-400/15 bg-[#08050b] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10";
 
   return (
     <section
       id="contact"
-      className="relative min-h-screen scroll-mt-32 overflow-hidden bg-background px-6 py-24 text-foreground transition-colors duration-300"
+      className="relative w-full scroll-mt-24 overflow-hidden bg-[#05030a] px-4 py-16 text-white sm:px-8 sm:py-20 lg:px-12"
     >
-      {/* Background Glow */}
-      <div className="pointer-events-none absolute left-1/4 top-20 h-72 w-72 rounded-full bg-cyan-500/10 blur-[130px]" />
+      {/* Background glows */}
+      <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-purple-700/10 blur-[120px]" />
 
-      <div className="pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-purple-500/10 blur-[150px]" />
+      <div className="pointer-events-none absolute -right-40 top-1/2 h-96 w-96 rounded-full bg-orange-600/10 blur-[130px]" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-red-700/10 blur-[130px]" />
+
+      <div className="relative mx-auto max-w-6xl">
         {/* Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mb-16 text-center"
+          className="mb-10 text-center sm:mb-12"
         >
-          <p className="mb-4 text-sm font-semibold tracking-[0.25em] text-cyan-700 dark:text-cyan-400">
-            GET IN TOUCH
-          </p>
+          <div className="mb-4 flex items-center justify-center gap-3">
+            <span className="h-px w-10 bg-orange-500" />
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-orange-400">
+              Get In Touch
+            </p>
+            <span className="h-px w-10 bg-orange-500" />
+          </div>
 
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
             Let&apos;s Work{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
-              Together
+            <span className="bg-gradient-to-r from-red-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">
+              Together.
             </span>
-          </h1>
+          </h2>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-400 sm:text-base">
             Have a project, an idea, or just want to connect? Send me a message.
             I&apos;ll get back to you as soon as possible.
           </p>
         </motion.div>
 
         {/* Main Grid */}
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid items-start gap-6 lg:grid-cols-[0.85fr_1.15fr]">
           {/* Left Side */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -25 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="space-y-5"
+            className="space-y-4"
           >
             {/* Introduction Card */}
-            <div className="rounded-2xl border border-border bg-card/70 p-6 text-card-foreground transition-colors duration-300 hover:border-cyan-500/40 hover:bg-accent">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600">
-                <MessageCircle className="h-7 w-7 text-white" />
+            <div className="group rounded-2xl border border-orange-400/15 bg-[#100b13]/95 p-5 transition-all duration-300 hover:border-orange-400/40">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-orange-500">
+                <MessageCircle className="h-5 w-5 text-white" />
               </div>
 
-              <h2 className="text-2xl font-bold text-foreground">
+              <h3 className="text-xl font-bold text-white">
                 Let&apos;s start a conversation
-              </h2>
+              </h3>
 
-              <p className="mt-4 leading-7 text-muted-foreground">
+              <p className="mt-3 text-sm leading-7 text-gray-400">
                 Whether you have a project idea, an opportunity, or simply want
                 to talk about technology, I&apos;m always happy to connect.
               </p>
@@ -160,39 +167,43 @@ export default function ContactPage() {
                 <motion.a
                   key={item.title}
                   href={item.link}
-                  whileHover={{ x: 5 }}
+                  whileHover={{ x: 4 }}
                   whileTap={{ scale: 0.98 }}
-                  className="group flex items-center gap-5 rounded-2xl border border-border bg-card/70 p-5 text-card-foreground transition-all duration-300 hover:border-cyan-500/40 hover:bg-accent"
+                  className="group flex items-center gap-4 rounded-2xl border border-orange-400/15 bg-[#100b13]/95 p-4 transition-all duration-300 hover:border-orange-400/40"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 transition duration-300 group-hover:scale-110 group-hover:bg-cyan-500/20 dark:text-cyan-400">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-400 transition duration-300 group-hover:bg-orange-500/20">
                     <Icon className="h-5 w-5" />
                   </div>
 
-                  <div>
-                    <p className="text-sm text-muted-foreground">
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-500">
                       {item.title}
                     </p>
 
-                    <p className="break-all font-medium text-foreground">
+                    <p className="break-all text-sm font-medium text-gray-200">
                       {item.value}
                     </p>
                   </div>
+
+                  {item.title === "Email" && (
+                    <ExternalLink className="ml-auto h-4 w-4 shrink-0 text-gray-500 transition group-hover:text-orange-400" />
+                  )}
                 </motion.a>
               );
             })}
 
             {/* Social Links */}
-            <div className="flex gap-4 pt-3">
+            <div className="flex gap-3 pt-1">
               <motion.a
                 href="https://github.com/SangameshwarGaikwad21"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub profile"
-                whileHover={{ y: -4, scale: 1.08 }}
+                whileHover={{ y: -4, scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card text-foreground transition-all duration-300 hover:border-primary/30 hover:bg-accent"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-400/15 bg-[#100b13] text-white transition-all duration-300 hover:border-orange-400/50 hover:bg-orange-500/10 hover:text-orange-400"
               >
-                <SiGithub className="h-6 w-6" />
+                <SiGithub className="h-5 w-5" />
               </motion.a>
 
               <motion.a
@@ -200,26 +211,26 @@ export default function ContactPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn profile"
-                whileHover={{ y: -4, scale: 1.08 }}
+                whileHover={{ y: -4, scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card transition-all duration-300 hover:border-[#0A66C2]/50 hover:bg-[#0A66C2]/10"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-400/15 bg-[#100b13] transition-all duration-300 hover:border-[#0A66C2]/50 hover:bg-[#0A66C2]/10"
               >
-                <FaLinkedin className="h-7 w-7 text-[#0A66C2]" />
+                <FaLinkedin className="h-5 w-5 text-[#0A66C2]" />
               </motion.a>
             </div>
           </motion.div>
 
           {/* Right Side: Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 25 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative overflow-hidden rounded-3xl border border-border bg-card/90 p-6 text-card-foreground shadow-2xl backdrop-blur-xl transition-colors duration-300 sm:p-8"
+            className="relative overflow-hidden rounded-2xl border border-orange-400/15 bg-[#100b13]/95 p-5 shadow-2xl sm:p-6"
           >
             <form
               onSubmit={handleSubmit}
-              className="relative space-y-6"
+              className="relative space-y-4"
             >
               {/* Honeypot Anti-Spam Field */}
               <div
@@ -243,7 +254,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="name"
-                  className="mb-2 block text-sm font-medium text-foreground"
+                  className="mb-2 block text-sm font-medium text-gray-200"
                 >
                   Your Name
                 </label>
@@ -265,7 +276,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-medium text-foreground"
+                  className="mb-2 block text-sm font-medium text-gray-200"
                 >
                   Email Address
                 </label>
@@ -286,7 +297,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="subject"
-                  className="mb-2 block text-sm font-medium text-foreground"
+                  className="mb-2 block text-sm font-medium text-gray-200"
                 >
                   Subject
                 </label>
@@ -307,7 +318,7 @@ export default function ContactPage() {
               <div>
                 <label
                   htmlFor="message"
-                  className="mb-2 block text-sm font-medium text-foreground"
+                  className="mb-2 block text-sm font-medium text-gray-200"
                 >
                   Message
                 </label>
@@ -315,7 +326,7 @@ export default function ContactPage() {
                 <textarea
                   id="message"
                   name="message"
-                  rows={6}
+                  rows={5}
                   required
                   minLength={10}
                   maxLength={5000}
@@ -334,9 +345,9 @@ export default function ContactPage() {
                 whileTap={{
                   scale: isSending ? 1 : 0.98,
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 px-5 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:shadow-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-900/20 transition-all duration-300 hover:from-red-500 hover:to-orange-500 hover:shadow-orange-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Send className="h-5 w-5" />
+                <Send className="h-4 w-4" />
 
                 {isSending ? "Sending..." : "Send Message"}
               </motion.button>
@@ -348,8 +359,8 @@ export default function ContactPage() {
                   aria-live="polite"
                   className={`text-sm ${
                     isSuccess
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400"
+                      ? "text-emerald-400"
+                      : "text-rose-400"
                   }`}
                 >
                   {status}
@@ -360,16 +371,16 @@ export default function ContactPage() {
             {/* Border Beam */}
             <BorderBeam
               duration={10}
-              size={300}
-              className="from-transparent via-cyan-400 to-transparent"
+              size={250}
+              className="from-transparent via-orange-500 to-transparent"
             />
 
             <BorderBeam
               duration={10}
               delay={5}
-              size={300}
+              size={250}
               borderWidth={2}
-              className="from-transparent via-purple-500 to-transparent"
+              className="from-transparent via-red-500 to-transparent"
             />
           </motion.div>
         </div>
@@ -380,7 +391,7 @@ export default function ContactPage() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
-          className="mt-20 border-t border-border pt-8 text-center text-sm text-muted-foreground"
+          className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-gray-500"
         >
           © {new Date().getFullYear()} Sangam. Built with Next.js & ❤️
         </motion.div>
