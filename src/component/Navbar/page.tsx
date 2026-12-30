@@ -1,4 +1,6 @@
+
 "use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import Link from "next/link";
@@ -12,8 +14,6 @@ import {
   Menu,
   X,
 } from "lucide-react";
-
-import ThemeToggle from "@/lib/ThemeToggle";
 
 const NAVIGATION = [
   { name: "Home", id: "home", icon: House },
@@ -40,7 +40,7 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
 
-  // Smooth scroll navigation
+  // Smooth scrolling
   const scrollToSection = useCallback((id: string) => {
     const section = document.getElementById(id);
 
@@ -185,10 +185,7 @@ export default function Navbar() {
 
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", onResize);
-      document.removeEventListener(
-        "pointerdown",
-        onPointerDown
-      );
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [menuOpen]);
 
@@ -206,19 +203,28 @@ export default function Navbar() {
   const contactActive = activeId === CONTACT_ID;
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+    <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">
       <nav
         ref={navRef}
         aria-label="Primary navigation"
         className={`
-          relative w-full max-w-5xl
-          rounded-2xl border border-border/60
-          bg-background/80 backdrop-blur-2xl
-          shadow-lg shadow-black/5
+          relative w-full max-w-6xl
+          overflow-hidden rounded-2xl
+          border border-orange-400/20
+          bg-[#100b13]/90 backdrop-blur-2xl
+          shadow-[0_8px_40px_rgba(0,0,0,0.35)]
           transition-all duration-500
           ${scrolled ? "py-2" : "py-3"}
         `}
       >
+        {/* Scroll progress */}
+        <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden">
+          <span
+            ref={progressRef}
+            className="block h-full origin-left scale-x-0 bg-gradient-to-r from-red-500 via-orange-400 to-yellow-400"
+          />
+        </div>
+
         {/* Main Navbar */}
         <div className="flex items-center justify-between px-4 sm:px-6">
 
@@ -227,37 +233,19 @@ export default function Navbar() {
             href="/"
             onClick={handleLogoClick}
             aria-label="Sangam - Home"
-            className="group flex items-center gap-2.5"
+            className="group flex shrink-0 items-center gap-2.5"
           >
-            <span
-              className="
-                grid h-9 w-9 place-items-center
-                rounded-xl
-                bg-gradient-to-br from-violet-600 to-cyan-400
-                text-lg font-bold text-white
-                shadow-md shadow-violet-500/20
-                transition-all duration-300
-                group-hover:rotate-12 group-hover:scale-110
-              "
-            >
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-red-600 via-orange-500 to-yellow-400 text-lg font-bold text-white shadow-lg shadow-orange-500/20 transition duration-300 group-hover:rotate-6 group-hover:scale-105">
               S
             </span>
 
-            <span
-              className="
-                text-lg font-bold tracking-tight
-                text-foreground
-                transition-colors duration-300
-                group-hover:text-violet-500
-              "
-            >
-              Sangam
+            <span className="text-lg font-bold tracking-tight text-white transition-colors group-hover:text-orange-400 sm:text-xl">
+              Sangam<span className="text-orange-400">.</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation - No Outer Container */}
-          <div className="hidden items-center gap-5 md:flex lg:gap-7">
-
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-1 md:flex lg:gap-2">
             {NAVIGATION.map((item) => {
               const Icon = item.icon;
               const isActive = activeId === item.id;
@@ -267,49 +255,32 @@ export default function Navbar() {
                   key={item.id}
                   type="button"
                   onClick={() => scrollToSection(item.id)}
-                  aria-label={item.name}
                   aria-current={
                     isActive ? "location" : undefined
                   }
-                  title={item.name}
                   className={`
-                    group relative grid h-11 w-11
-                    place-items-center rounded-xl
+                    group relative flex items-center gap-2
+                    rounded-xl px-3 py-2.5
+                    text-sm font-medium
                     transition-all duration-300
-                    hover:-translate-y-1
-                    active:scale-90
                     ${
                       isActive
-                        ? "bg-violet-600 text-white shadow-lg shadow-violet-500/30"
-                        : "text-muted-foreground hover:bg-accent hover:text-violet-500"
+                        ? "bg-orange-500/10 text-orange-400"
+                        : "text-gray-400 hover:bg-white/[0.04] hover:text-orange-300"
                     }
                   `}
                 >
                   <Icon
-                    size={20}
+                    size={17}
                     strokeWidth={isActive ? 2.5 : 2}
-                    className="
-                      transition-transform duration-300
-                      group-hover:scale-110
-                    "
+                    className="transition-transform duration-300 group-hover:scale-110"
                   />
 
-                  {/* Hover Tooltip */}
-                  <span
-                    className="
-                      pointer-events-none absolute -bottom-10
-                      left-1/2 -translate-x-1/2 translate-y-1
-                      whitespace-nowrap rounded-lg
-                      bg-foreground px-3 py-1.5
-                      text-xs font-medium text-background
-                      opacity-0 shadow-lg
-                      transition-all duration-200
-                      group-hover:translate-y-0
-                      group-hover:opacity-100
-                    "
-                  >
-                    {item.name}
-                  </span>
+                  {item.name}
+
+                  {isActive && (
+                    <span className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-gradient-to-r from-red-500 to-orange-400" />
+                  )}
                 </button>
               );
             })}
@@ -318,54 +289,27 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => scrollToSection(CONTACT_ID)}
-              aria-label="Contact"
               aria-current={
                 contactActive ? "location" : undefined
               }
-              title="Contact"
               className={`
-                group relative grid h-11 w-11
-                place-items-center rounded-xl
+                ml-2 flex items-center gap-2
+                rounded-xl border px-4 py-2.5
+                text-sm font-semibold
                 transition-all duration-300
-                hover:-translate-y-1 active:scale-90
                 ${
                   contactActive
-                    ? "bg-violet-600 text-white shadow-lg shadow-violet-500/30"
-                    : "text-muted-foreground hover:bg-accent hover:text-violet-500"
+                    ? "border-orange-400/50 bg-gradient-to-r from-red-600 to-orange-600 text-white"
+                    : "border-orange-400/30 bg-gradient-to-r from-red-600/10 to-orange-600/10 text-orange-300 hover:border-orange-400/60 hover:from-red-600/20 hover:to-orange-600/20"
                 }
               `}
             >
-              <Mail
-                size={20}
-                className="
-                  transition-transform duration-300
-                  group-hover:scale-110
-                "
-              />
-
-              <span
-                className="
-                  pointer-events-none absolute -bottom-10
-                  left-1/2 -translate-x-1/2
-                  whitespace-nowrap rounded-lg
-                  bg-foreground px-3 py-1.5
-                  text-xs text-background
-                  opacity-0 shadow-lg
-                  transition-all duration-200
-                  group-hover:opacity-100
-                "
-              >
-                Contact
-              </span>
+              <Mail size={17} />
+              Contact
             </button>
           </div>
 
-          {/* Theme Toggle */}
-          <div className="hidden items-center md:flex">
-            <ThemeToggle />
-          </div>
-
-          {/* Mobile Menu Button */}
+          {/* Mobile menu button */}
           <button
             ref={menuButtonRef}
             type="button"
@@ -373,20 +317,9 @@ export default function Navbar() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="
-              grid h-10 w-10 place-items-center
-              rounded-xl border border-border/60
-              text-foreground
-              transition-all duration-300
-              hover:bg-accent hover:text-violet-500
-              active:scale-90 md:hidden
-            "
+            className="grid h-10 w-10 place-items-center rounded-xl border border-orange-400/20 bg-white/[0.03] text-orange-300 transition-all duration-300 hover:border-orange-400/50 hover:bg-orange-500/10 active:scale-90 md:hidden"
           >
-            {menuOpen ? (
-              <X size={21} />
-            ) : (
-              <Menu size={21} />
-            )}
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
 
@@ -396,8 +329,7 @@ export default function Navbar() {
           aria-hidden={!menuOpen}
           inert={!menuOpen}
           className={`
-            grid transition-all duration-300 ease-out
-            md:hidden
+            grid transition-all duration-300 ease-out md:hidden
             ${
               menuOpen
                 ? "grid-rows-[1fr] opacity-100"
@@ -406,7 +338,7 @@ export default function Navbar() {
           `}
         >
           <div className="overflow-hidden">
-            <div className="mx-4 mt-4 border-t border-border/60 pt-3">
+            <div className="mx-4 mt-4 border-t border-orange-400/15 pt-3">
 
               {NAVIGATION.map((item) => {
                 const Icon = item.icon;
@@ -419,13 +351,13 @@ export default function Navbar() {
                     onClick={() => scrollToSection(item.id)}
                     className={`
                       flex w-full items-center gap-3
-                      rounded-xl px-4 py-3
+                      rounded-xl px-4 py-3.5
                       text-sm font-medium
                       transition-all duration-200
                       ${
                         isActive
-                          ? "bg-violet-500/10 text-violet-600 dark:text-violet-400"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          ? "bg-orange-500/10 text-orange-400"
+                          : "text-gray-400 hover:bg-white/[0.04] hover:text-orange-300"
                       }
                     `}
                   >
@@ -433,12 +365,7 @@ export default function Navbar() {
                     {item.name}
 
                     {isActive && (
-                      <span
-                        className="
-                          ml-auto h-2 w-2 rounded-full
-                          bg-violet-500
-                        "
-                      />
+                      <span className="ml-auto h-2 w-2 rounded-full bg-orange-400 shadow-[0_0_10px_rgba(251,146,60,0.7)]" />
                     )}
                   </button>
                 );
@@ -448,37 +375,37 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => scrollToSection(CONTACT_ID)}
-                className="
+                className={`
                   flex w-full items-center gap-3
-                  rounded-xl px-4 py-3
-                  text-sm font-medium
-                  text-muted-foreground
-                  transition-colors hover:bg-accent
-                "
+                  rounded-xl px-4 py-3.5
+                  text-sm font-medium transition-all duration-200
+                  ${
+                    contactActive
+                      ? "bg-orange-500/10 text-orange-400"
+                      : "text-gray-400 hover:bg-white/[0.04] hover:text-orange-300"
+                  }
+                `}
               >
                 <Mail size={19} />
                 Contact
+
+                {contactActive && (
+                  <span className="ml-auto h-2 w-2 rounded-full bg-orange-400" />
+                )}
               </button>
 
-              {/* Mobile Theme */}
-              <div
-                className="
-                  flex items-center justify-between
-                  border-t border-border/60
-                  px-4 py-4
-                "
-              >
-                <span className="
-                  text-sm font-medium text-muted-foreground
-                ">
-                  Appearance
-                </span>
-
-                <ThemeToggle />
+              {/* Mobile menu footer */}
+              <div className="mt-3 border-t border-orange-400/15 px-4 py-4">
+                <p className="text-xs text-gray-500">
+                  Building something great.
+                </p>
+                <p className="mt-1 text-xs font-medium text-orange-400">
+                  Sangameshwar Gaikwad
+                </p>
               </div>
             </div>
           </div>
-        </div>      
+        </div>
       </nav>
     </header>
   );

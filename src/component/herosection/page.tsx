@@ -161,6 +161,7 @@ export default function HomePage() {
                 Gaikwad.
               </span>
             </h1>
+
             {/* Description */}
             <p className="mt-4 max-w-xl text-sm leading-7 text-gray-400 sm:mt-5 sm:text-base sm:leading-8 lg:text-lg">
               I build modern web applications using React, Next.js,

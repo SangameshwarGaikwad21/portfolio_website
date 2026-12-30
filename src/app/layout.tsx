@@ -6,10 +6,7 @@ import {
   DM_Sans,
   JetBrains_Mono,
 } from "next/font/google";
-
 import "./globals.css";
-
-import { ThemeProvider } from "@/lib/theme-provider";
 import Navbar from "@/component/Navbar/page";
 
 const headingFont = Space_Grotesk({
@@ -48,15 +45,9 @@ export default function RootLayout({
       className={`${headingFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
       <body className="font-sans antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
+  
           <Navbar />
           {children}
-        </ThemeProvider>
       </body>
     </html>
   );
