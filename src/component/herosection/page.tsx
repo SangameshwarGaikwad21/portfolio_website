@@ -133,10 +133,6 @@ export default function HeroSection() {
       className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-6 pb-24 pt-32 text-foreground transition-colors duration-300"
     >
       {/* Background: hidden for visitors who prefer reduced motion */}
-      <div aria-hidden="true" className="motion-reduce:hidden">
-        <Meteors number={20} />
-      </div>
-
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/3 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/20 blur-[120px]"

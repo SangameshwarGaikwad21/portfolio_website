@@ -1,6 +1,4 @@
-
 "use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import Link from "next/link";
@@ -480,10 +478,7 @@ export default function Navbar() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Scroll Progress */}
-        
+        </div>      
       </nav>
     </header>
   );
