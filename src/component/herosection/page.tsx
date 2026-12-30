@@ -17,6 +17,7 @@ import {
 } from "react-icons/fa";
 
 const CARTOON_SRC = "/cartoon.png";
+//const CARTOON_VIDEO_SRC ="/coder-avatar-3d.mp4"
 
 const SOCIALS = [
   {
@@ -63,16 +64,31 @@ function ProfilePhoto({ still }: { still: boolean }) {
         />
 
         {/* Profile photo */}
-        <div className="absolute inset-[10%] overflow-hidden rounded-full border-[5px] border-[#08050b] bg-[#100b13]">
-          <Image
-            src={CARTOON_SRC}
-            alt="Sangameshwar Gaikwad - Full Stack Developer"
-            fill
-            priority
-            sizes="(max-width: 640px) 200px, (max-width: 1024px) 280px, 340px"
-            className="object-cover object-center"
-          />
-        </div>
+    <div className="absolute inset-[10%] overflow-hidden rounded-full border-[5px] border-[#08050b] bg-[#100b13]">
+
+  <Image
+    src={CARTOON_SRC}
+    alt="Sangameshwar Gaikwad - Full Stack Developer"
+    fill
+    priority
+    sizes="(max-width: 640px) 200px, (max-width: 1024px) 280px, 340px"
+    className="object-cover object-center"
+  />
+
+  {/* Video */}
+  {/* <video
+    src={CARTOON_VIDEO_SRC}
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="metadata"
+    className="h-full w-full object-cover object-center"
+    aria-label="Animated developer avatar"
+  /> */}
+
+</div>
+
 
         {/* Floating cartoon developer */}
         <motion.div
