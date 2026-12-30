@@ -16,7 +16,7 @@ import {
   FaEnvelope,
 } from "react-icons/fa";
 
-const PHOTO_SRC = "/photos.jpeg";
+const CARTOON_SRC = "/cartoon.png";
 
 const SOCIALS = [
   {
@@ -62,10 +62,10 @@ function ProfilePhoto({ still }: { still: boolean }) {
           className="absolute inset-[8%] rounded-full bg-[conic-gradient(from_0deg,#ff4d00,#ffb52e,#ff2929,#ff4d00)]"
         />
 
-        {/* Photo */}
+        {/* Profile photo */}
         <div className="absolute inset-[10%] overflow-hidden rounded-full border-[5px] border-[#08050b] bg-[#100b13]">
           <Image
-            src={PHOTO_SRC}
+            src={CARTOON_SRC}
             alt="Sangameshwar Gaikwad - Full Stack Developer"
             fill
             priority
@@ -73,6 +73,42 @@ function ProfilePhoto({ still }: { still: boolean }) {
             className="object-cover object-center"
           />
         </div>
+
+        {/* Floating cartoon developer */}
+        <motion.div
+          initial={still ? false : { opacity: 0, scale: 0.7 }}
+          animate={
+            still
+              ? { opacity: 1, scale: 1 }
+              : {
+                  opacity: 1,
+                  scale: 1,
+                  y: [0, -10, 0],
+                  rotate: [0, 2, 0, -2, 0],
+                }
+          }
+          transition={
+            still
+              ? { duration: 0.4 }
+              : {
+                  opacity: { duration: 0.7, delay: 0.5 },
+                  scale: { duration: 0.7, delay: 0.5 },
+                  y: {
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  },
+                  rotate: {
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  },
+                }
+          }
+          className="absolute -right-[12%] bottom-[12%] z-30 w-[34%] max-w-40"
+        >
+          
+        </motion.div>
 
         {/* Orbit dot */}
         <motion.div

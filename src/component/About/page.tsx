@@ -147,7 +147,7 @@ export default function AboutSection() {
                   {/* Image caption */}
                   <div className="absolute bottom-5 left-5 right-5">
                     <p className="text-xs font-medium uppercase tracking-[0.25em] text-orange-300">
-                      Developer · Learner · Creator
+                      Developer · Learner
                     </p>
                     <h3 className="mt-2 text-2xl font-bold sm:text-3xl">
                       Sangameshwar
